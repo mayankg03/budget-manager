@@ -6,6 +6,10 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 import flet as ft
 
+# Universal cross-version Enum resolution for Icons and Colors
+Icons = getattr(ft, "Icons", getattr(ft, "icons", None))
+Colors = getattr(ft, "Colors", getattr(ft, "colors", None))
+
 try:
     from app.analytics import AnalyticsEngine
     from app.config import config
@@ -131,25 +135,25 @@ VEHICLE_FUEL_OPTIONS = [
 ]
 
 CATEGORY_ICONS = {
-    "Living & Rent": ft.icons.HOME_WORK,
-    "Food & Dining": ft.icons.FASTFOOD_OUTLINED,
-    "Travel & Commute": ft.icons.DIRECTIONS_TRANSIT_OUTLINED,
-    "Academics & Career": ft.icons.SCHOOL_OUTLINED,
-    "Health & Medical": ft.icons.LOCAL_HOSPITAL_OUTLINED,
-    "Bills & Utilities": ft.icons.RECEIPT_LONG_OUTLINED,
-    "Shopping & Personal": ft.icons.SHOPPING_BAG_OUTLINED,
-    "Leisure & Social": ft.icons.THEATERS_OUTLINED,
-    "Other": ft.icons.MORE_HORIZ_OUTLINED,
-    "Pocket Money / Allowance": ft.icons.ACCOUNT_BALANCE_WALLET_OUTLINED,
-    "Salary / Stipend": ft.icons.WORK_OUTLINED,
-    "Freelance & Projects": ft.icons.LAPTOP_MAC_OUTLINED,
-    "Scholarships & Awards": ft.icons.EMOJI_EVENTS_OUTLINED,
-    "Reimbursements & Refunds": ft.icons.ASSIGNMENT_RETURN_OUTLINED,
-    "Investment & Interest": ft.icons.TRENDING_UP_OUTLINED,
-    "Gift & Cash Received": ft.icons.CARD_GIFTCARD,
-    "Other Income": ft.icons.SAVINGS_OUTLINED,
-    "Lent (Given to Others)": ft.icons.CALL_MADE_OUTLINED,
-    "Borrowed (Taken from Others)": ft.icons.CALL_RECEIVED_OUTLINED,
+    "Living & Rent": getattr(Icons, "HOME", "home"),
+    "Food & Dining": getattr(Icons, "FASTFOOD_OUTLINED", "fastfood"),
+    "Travel & Commute": getattr(Icons, "DIRECTIONS_TRANSIT_OUTLINED", "directions_transit"),
+    "Academics & Career": getattr(Icons, "SCHOOL_OUTLINED", "school"),
+    "Health & Medical": getattr(Icons, "LOCAL_HOSPITAL_OUTLINED", "local_hospital"),
+    "Bills & Utilities": getattr(Icons, "RECEIPT_LONG_OUTLINED", "receipt_long"),
+    "Shopping & Personal": getattr(Icons, "SHOPPING_BAG_OUTLINED", "shopping_bag"),
+    "Leisure & Social": getattr(Icons, "THEATERS_OUTLINED", "theaters"),
+    "Other": getattr(Icons, "MORE_HORIZ_OUTLINED", "more_horiz"),
+    "Pocket Money / Allowance": getattr(Icons, "ACCOUNT_BALANCE_WALLET_OUTLINED", "account_balance_wallet"),
+    "Salary / Stipend": getattr(Icons, "WORK_OUTLINED", "work"),
+    "Freelance & Projects": getattr(Icons, "LAPTOP_MAC_OUTLINED", "laptop_mac"),
+    "Scholarships & Awards": getattr(Icons, "EMOJI_EVENTS_OUTLINED", "emoji_events"),
+    "Reimbursements & Refunds": getattr(Icons, "ASSIGNMENT_RETURN_OUTLINED", "assignment_return"),
+    "Investment & Interest": getattr(Icons, "TRENDING_UP_OUTLINED", "trending_up"),
+    "Gift & Cash Received": getattr(Icons, "CARD_GIFTCARD", "card_giftcard"),
+    "Other Income": getattr(Icons, "SAVINGS_OUTLINED", "savings"),
+    "Lent (Given to Others)": getattr(Icons, "CALL_MADE_OUTLINED", "call_made"),
+    "Borrowed (Taken from Others)": getattr(Icons, "CALL_RECEIVED_OUTLINED", "call_received"),
 }
 
 
@@ -166,7 +170,6 @@ def main(page: ft.Page):
     page.title = "Budget Manager"
     page.padding = 0
 
-    # Window bounds check that supports both desktop and mobile runtimes
     if page.platform in [
         ft.PagePlatform.WINDOWS,
         ft.PagePlatform.MACOS,
@@ -180,8 +183,6 @@ def main(page: ft.Page):
         except Exception:
             page.window_width = 480
             page.window_height = 880
-            page.window_min_width = 380
-            page.window_min_height = 640
 
     sync_engine.sync()
 
@@ -189,40 +190,42 @@ def main(page: ft.Page):
     current_month = date.today().strftime("%Y-%m")
     is_balance_masked = False
 
-    COLOR_INCOME_TEXT = ft.colors.GREEN_800
-    COLOR_INCOME_BADGE = ft.colors.GREEN_100
-    COLOR_EXPENSE_TEXT = ft.colors.RED_800
-    COLOR_EXPENSE_BADGE = ft.colors.RED_100
-    COLOR_DEBT_TEXT = ft.colors.ORANGE_900
-    COLOR_DEBT_BADGE = ft.colors.ORANGE_100
+    COLOR_INCOME_TEXT = getattr(Colors, "GREEN_800", "green")
+    COLOR_INCOME_BADGE = getattr(Colors, "GREEN_100", "#d4edda")
+    COLOR_EXPENSE_TEXT = getattr(Colors, "RED_800", "red")
+    COLOR_EXPENSE_BADGE = getattr(Colors, "RED_100", "#f8d7da")
+    COLOR_DEBT_TEXT = getattr(Colors, "ORANGE_900", "orange")
+    COLOR_DEBT_BADGE = getattr(Colors, "ORANGE_100", "#fff3cd")
 
     def get_cat_icon(cat: str):
-        return CATEGORY_ICONS.get(cat, ft.icons.LABEL_OUTLINE)
+        return CATEGORY_ICONS.get(cat, getattr(Icons, "LABEL_OUTLINE", "label"))
 
     balance_text = ft.Text(
-        "₹0.00", size=28, weight=ft.FontWeight.BOLD, color=ft.colors.GREEN_700
+        "₹0.00", size=28, weight=ft.FontWeight.BOLD, color=getattr(Colors, "GREEN_700", "green")
     )
 
     def refresh_balance():
         bal = db.get_current_balance()
         if is_balance_masked:
             balance_text.value = "₹ ••••••••"
-            balance_text.color = ft.colors.GREY_600
+            balance_text.color = getattr(Colors, "GREY_600", "grey")
         else:
             balance_text.value = f"₹{bal:,.2f}"
-            balance_text.color = ft.colors.GREEN_700 if bal >= 0 else ft.colors.RED_700
+            balance_text.color = getattr(Colors, "GREEN_700", "green") if bal >= 0 else getattr(Colors, "RED_700", "red")
         page.update()
 
     def toggle_balance_mask(e):
         nonlocal is_balance_masked
         is_balance_masked = not is_balance_masked
         balance_mask_icon.icon = (
-            ft.icons.VISIBILITY_OFF if is_balance_masked else ft.icons.VISIBILITY
+            getattr(Icons, "VISIBILITY_OFF", "visibility_off")
+            if is_balance_masked
+            else getattr(Icons, "VISIBILITY", "visibility")
         )
         refresh_balance()
 
     balance_mask_icon = ft.IconButton(
-        icon=ft.icons.VISIBILITY,
+        icon=getattr(Icons, "VISIBILITY", "visibility"),
         tooltip="Mask/Reveal Net Balance",
         on_click=toggle_balance_mask,
     )
@@ -481,7 +484,7 @@ def main(page: ft.Page):
     # ----------------------------------------------------
     search_field = ft.TextField(
         hint_text="Search note, person, place, category...",
-        prefix_icon=ft.icons.SEARCH,
+        prefix_icon=getattr(Icons, "SEARCH", "search"),
         dense=True,
         expand=True,
     )
@@ -531,7 +534,7 @@ def main(page: ft.Page):
             ledger_list.controls.append(
                 ft.Container(
                     content=ft.Text(
-                        "No entries found.", italic=True, color=ft.colors.GREY_600
+                        "No entries found.", italic=True, color=getattr(Colors, "GREY_600", "grey")
                     ),
                     alignment=ft.alignment.center,
                     padding=24,
@@ -592,7 +595,7 @@ def main(page: ft.Page):
                                                 ft.Icon(
                                                     get_cat_icon(r.category),
                                                     size=20,
-                                                    color=ft.colors.BLUE_GREY_700,
+                                                    color=getattr(Colors, "BLUE_GREY_700", "blueGrey"),
                                                 ),
                                                 ft.Text(
                                                     title,
@@ -616,7 +619,7 @@ def main(page: ft.Page):
                                                     ),
                                                 ),
                                                 ft.IconButton(
-                                                    icon=ft.icons.DELETE_OUTLINE,
+                                                    icon=getattr(Icons, "DELETE_OUTLINE", "delete_outline"),
                                                     icon_size=18,
                                                     tooltip="Delete Entry",
                                                     on_click=lambda _, tid=r.id: delete_tx_action(
@@ -630,7 +633,7 @@ def main(page: ft.Page):
                                 ft.Text(
                                     " | ".join(sub_parts),
                                     size=12,
-                                    color=ft.colors.GREY_700,
+                                    color=getattr(Colors, "GREY_700", "grey"),
                                 ),
                                 ft.Divider(height=1),
                                 ft.Row(
@@ -639,13 +642,13 @@ def main(page: ft.Page):
                                         ft.Text(
                                             f"Recorded on: {r.date}",
                                             size=11,
-                                            color=ft.colors.GREY_600,
+                                            color=getattr(Colors, "GREY_600", "grey"),
                                         ),
                                         ft.Text(
                                             f"Balance Left: ₹{r.running_balance:,.2f}",
                                             size=11,
                                             weight=ft.FontWeight.W_500,
-                                            color=ft.colors.BLUE_GREY_800,
+                                            color=getattr(Colors, "BLUE_GREY_800", "blueGrey"),
                                         ),
                                     ],
                                 ),
@@ -670,7 +673,7 @@ def main(page: ft.Page):
                                     ft.Text(
                                         "Net Available Balance",
                                         size=12,
-                                        color=ft.colors.GREY_600,
+                                        color=getattr(Colors, "GREY_600", "grey"),
                                     ),
                                     balance_text,
                                 ]
@@ -684,7 +687,7 @@ def main(page: ft.Page):
                 controls=[
                     search_field,
                     ft.IconButton(
-                        icon=ft.icons.CALENDAR_MONTH,
+                        icon=getattr(Icons, "CALENDAR_MONTH", "calendar_month"),
                         tooltip="Pick Date",
                         on_click=lambda _: date_picker.pick_date(),
                     ),
@@ -709,17 +712,17 @@ def main(page: ft.Page):
         "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=COLOR_EXPENSE_TEXT
     )
     monthly_savings_metric = ft.Text(
-        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=ft.colors.BLUE_700
+        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=getattr(Colors, "BLUE_700", "blue")
     )
     quarterly_savings_metric = ft.Text(
-        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=ft.colors.INDIGO_700
+        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=getattr(Colors, "INDIGO_700", "indigo")
     )
     overall_savings_metric = ft.Text(
-        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=ft.colors.PURPLE_800
+        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=getattr(Colors, "PURPLE_800", "purple")
     )
 
     budget_progress = ft.ProgressBar(
-        value=0.0, color=ft.colors.BLUE_600, bgcolor=ft.colors.GREY_200
+        value=0.0, color=getattr(Colors, "BLUE_600", "blue"), bgcolor=getattr(Colors, "GREY_200", "grey")
     )
     budget_label = ft.Text("Initializing...", size=12)
     safe_spend_badge = ft.Text(
@@ -871,21 +874,21 @@ def main(page: ft.Page):
         budget_progress.value = min(pct / 100.0, 1.0)
 
         if pct >= 100.0:
-            budget_progress.color = ft.colors.RED_600
+            budget_progress.color = getattr(Colors, "RED_600", "red")
             budget_label.value = (
                 f"Overbudget! Used {pct}% of ₹{rep.effective_budget_cap:,.0f}"
             )
-            budget_label.color = ft.colors.RED_700
+            budget_label.color = getattr(Colors, "RED_700", "red")
         elif pct >= 80.0:
-            budget_progress.color = ft.colors.ORANGE_600
+            budget_progress.color = getattr(Colors, "ORANGE_600", "orange")
             budget_label.value = (
                 f"Warning! Used {pct}% of ₹{rep.effective_budget_cap:,.0f}"
             )
-            budget_label.color = ft.colors.ORANGE_800
+            budget_label.color = getattr(Colors, "ORANGE_800", "orange")
         else:
-            budget_progress.color = ft.colors.BLUE_600
+            budget_progress.color = getattr(Colors, "BLUE_600", "blue")
             budget_label.value = f"Healthy: Used {pct}% of ₹{rep.effective_budget_cap:,.0f} (includes ₹{rep.rollover_buffer:,.0f} rollover)"
-            budget_label.color = ft.colors.GREEN_800
+            budget_label.color = getattr(Colors, "GREEN_800", "green")
 
         safe_spend_badge.value = f"Safe daily spend: ₹{rep.safe_daily_spend:,.2f} ({rep.days_remaining} days remaining)"
 
@@ -1008,7 +1011,7 @@ def main(page: ft.Page):
             ft.Divider(),
             ft.ElevatedButton(
                 "Export Statement to CSV",
-                icon=ft.icons.FILE_DOWNLOAD_OUTLINED,
+                icon=getattr(Icons, "FILE_DOWNLOAD_OUTLINED", "file_download"),
                 on_click=open_export_modal,
             ),
         ],
@@ -1091,7 +1094,7 @@ def main(page: ft.Page):
         page.update()
 
     confirm_wipe_modal = ft.AlertDialog(
-        title=ft.Text("Confirm Permanent Data Wipe", color=ft.colors.RED_700),
+        title=ft.Text("Confirm Permanent Data Wipe", color=getattr(Colors, "RED_700", "red")),
         content=ft.Text(
             "Are you sure you want to wipe all local records? This action cannot be undone unless you have created a backup."
         ),
@@ -1099,8 +1102,8 @@ def main(page: ft.Page):
             ft.TextButton("Cancel", on_click=close_confirm_wipe_modal),
             ft.ElevatedButton(
                 "Yes, Wipe Everything",
-                bgcolor=ft.colors.RED_700,
-                color=ft.colors.WHITE,
+                bgcolor=getattr(Colors, "RED_700", "red"),
+                color=getattr(Colors, "WHITE", "white"),
                 on_click=confirm_wipe_action,
             ),
         ],
@@ -1133,14 +1136,14 @@ def main(page: ft.Page):
             ft.Text(
                 "Preferences, cryptographic backup and database tools",
                 size=12,
-                color=ft.colors.GREY_600,
+                color=getattr(Colors, "GREY_600", "grey"),
             ),
             ft.Divider(),
             ft.ListTile(
-                leading=ft.Icon(ft.icons.DARK_MODE_OUTLINED),
+                leading=ft.Icon(getattr(Icons, "DARK_MODE_OUTLINED", "dark_mode")),
                 title=ft.Text("Dark Theme"),
                 subtitle=ft.Text(
-                    "Persists across app restarts", size=11, color=ft.colors.GREY_600
+                    "Persists across app restarts", size=11, color=getattr(Colors, "GREY_600", "grey")
                 ),
                 trailing=dark_mode_switch,
             ),
@@ -1150,12 +1153,12 @@ def main(page: ft.Page):
                 [
                     ft.ElevatedButton(
                         "Create Backup (JSON)",
-                        icon=ft.icons.BACKUP,
+                        icon=getattr(Icons, "BACKUP", "backup"),
                         on_click=trigger_backup_export,
                     ),
                     ft.ElevatedButton(
                         "Restore Backup",
-                        icon=ft.icons.RESTORE,
+                        icon=getattr(Icons, "RESTORE", "restore"),
                         on_click=trigger_backup_restore,
                     ),
                 ]
@@ -1165,28 +1168,28 @@ def main(page: ft.Page):
             ft.Text(
                 f"Endpoint: {config.SUPABASE_URL[:32]}...",
                 size=12,
-                color=ft.colors.GREY_700,
+                color=getattr(Colors, "GREY_700", "grey"),
             ),
             ft.ElevatedButton(
-                "Force Cloud Sync", icon=ft.icons.SYNC, on_click=manual_sync_action
+                "Force Cloud Sync", icon=getattr(Icons, "SYNC", "sync"), on_click=manual_sync_action
             ),
             ft.Divider(),
             ft.Text(
                 "Danger Zone",
                 weight=ft.FontWeight.BOLD,
                 size=14,
-                color=ft.colors.RED_700,
+                color=getattr(Colors, "RED_700", "red"),
             ),
             ft.Text(
                 "Clear all transactions stored in your local SQLite ledger.",
                 size=12,
-                color=ft.colors.GREY_600,
+                color=getattr(Colors, "GREY_600", "grey"),
             ),
             ft.ElevatedButton(
                 "Wipe Local Ledger",
-                icon=ft.icons.DELETE_FOREVER,
-                bgcolor=ft.colors.RED_50,
-                color=ft.colors.RED_800,
+                icon=getattr(Icons, "DELETE_FOREVER", "delete_forever"),
+                bgcolor=getattr(Colors, "RED_50", "#ffebee"),
+                color=getattr(Colors, "RED_800", "red"),
                 on_click=open_confirm_wipe_modal,
             ),
         ],
@@ -1210,9 +1213,8 @@ def main(page: ft.Page):
         content=inner_content_container,
     )
 
-    # Floating Action Button for Ledger Entry
     add_tx_fab = ft.FloatingActionButton(
-        icon=ft.icons.ADD,
+        icon=getattr(Icons, "ADD", "add"),
         text="New Transaction",
         on_click=open_tx_modal,
     )
@@ -1238,9 +1240,9 @@ def main(page: ft.Page):
         selected_index=0,
         on_change=on_nav_change,
         destinations=[
-            ft.NavigationDestination(icon=ft.icons.CALENDAR_MONTH, label="Ledger"),
-            ft.NavigationDestination(icon=ft.icons.PIE_CHART_OUTLINE, label="Report"),
-            ft.NavigationDestination(icon=ft.icons.SETTINGS, label="Settings"),
+            ft.NavigationDestination(icon=getattr(Icons, "CALENDAR_MONTH", "calendar_month"), label="Ledger"),
+            ft.NavigationDestination(icon=getattr(Icons, "PIE_CHART_OUTLINE", "pie_chart"), label="Report"),
+            ft.NavigationDestination(icon=getattr(Icons, "SETTINGS", "settings"), label="Settings"),
         ],
     )
 
