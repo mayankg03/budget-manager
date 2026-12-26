@@ -1,0 +1,4 @@
+flet>=0.21.0
+supabase>=2.3.0
+pydantic>=2.6.0
+pyinstaller>=6.0.0
