@@ -1,6 +1,6 @@
-from datetime import date
 import os
 import sys
+from datetime import date
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -131,7 +131,7 @@ VEHICLE_FUEL_OPTIONS = [
 ]
 
 CATEGORY_ICONS = {
-    "Living & Rent": ft.icons.HOME_WORK_OUTLINED,
+    "Living & Rent": ft.icons.HOME_WORK,
     "Food & Dining": ft.icons.FASTFOOD_OUTLINED,
     "Travel & Commute": ft.icons.DIRECTIONS_TRANSIT_OUTLINED,
     "Academics & Career": ft.icons.SCHOOL_OUTLINED,
@@ -164,18 +164,24 @@ def main(page: ft.Page):
 
     # 2. Adaptive Viewport Optimization
     page.title = "Budget Manager"
-    page.padding = 0  # Handled cleanly inside responsive container
+    page.padding = 0
 
-    # Configure desktop window bounds only if running on desktop OS
+    # Window bounds check that supports both desktop and mobile runtimes
     if page.platform in [
         ft.PagePlatform.WINDOWS,
         ft.PagePlatform.MACOS,
         ft.PagePlatform.LINUX,
     ]:
-        page.window_width = 480
-        page.window_height = 880
-        page.window_min_width = 380
-        page.window_min_height = 640
+        try:
+            page.window.width = 480
+            page.window.height = 880
+            page.window.min_width = 380
+            page.window.min_height = 640
+        except Exception:
+            page.window_width = 480
+            page.window_height = 880
+            page.window_min_width = 380
+            page.window_min_height = 640
 
     sync_engine.sync()
 
@@ -222,7 +228,7 @@ def main(page: ft.Page):
     )
 
     # ----------------------------------------------------
-    # TRANSACTION MODAL (ADAPTIVE WIDTH & DECOUPLED ESCAPE)
+    # TRANSACTION MODAL
     # ----------------------------------------------------
     type_toggle = ft.SegmentedButton(
         segments=[
@@ -617,7 +623,7 @@ def main(page: ft.Page):
                                                         tid
                                                     ),
                                                 ),
-                                            ]
+                                            ],
                                         ),
                                     ],
                                 ),
@@ -643,9 +649,9 @@ def main(page: ft.Page):
                                         ),
                                     ],
                                 ),
-                            ]
+                            ],
                         ),
-                    )
+                    ),
                 )
                 ledger_list.controls.append(card)
         page.update()
@@ -672,7 +678,7 @@ def main(page: ft.Page):
                             balance_mask_icon,
                         ],
                     ),
-                )
+                ),
             ),
             ft.Row(
                 controls=[
@@ -687,11 +693,6 @@ def main(page: ft.Page):
             date_display,
             ft.Divider(),
             ledger_list,
-            ft.FloatingActionButton(
-                icon=ft.icons.ADD,
-                text="New Transaction",
-                on_click=open_tx_modal,
-            ),
         ],
     )
 
@@ -1209,17 +1210,28 @@ def main(page: ft.Page):
         content=inner_content_container,
     )
 
+    # Floating Action Button for Ledger Entry
+    add_tx_fab = ft.FloatingActionButton(
+        icon=ft.icons.ADD,
+        text="New Transaction",
+        on_click=open_tx_modal,
+    )
+    page.floating_action_button = add_tx_fab
+
     def on_nav_change(e):
         idx = e.control.selected_index
         if idx == 0:
             content_area.content = calendar_tab_view
+            page.floating_action_button = add_tx_fab
             load_calendar_records()
             refresh_balance()
         elif idx == 1:
             content_area.content = report_tab_view
+            page.floating_action_button = None
             load_monthly_report()
         elif idx == 2:
             content_area.content = settings_tab_view
+            page.floating_action_button = None
         page.update()
 
     page.navigation_bar = ft.NavigationBar(
