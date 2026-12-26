@@ -20,16 +20,21 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Set up Android SDK Tools & Accept Licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.24.x"
           channel: "stable"
+          cache: true
 
       - name: Set up Python Runtime
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install Dependencies
         run: |
@@ -38,11 +43,18 @@ jobs:
 
       - name: Compile Release APK via Flet CLI
         run: |
-          flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager"
+          flet build apk app \
+            --project "Budget Manager" \
+            --org "com.mayankg.budgetmanager" \
+            --no-interactive \
+            --verbose
 
-      - name: Upload Installable APK Artifact
+      - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BudgetManager-Android-Release
-          path: build/apk/*.apk
+          path: |
+            build/apk/*.apk
+            build/*.apk
+            dist/*.apk
           if-no-files-found: error
