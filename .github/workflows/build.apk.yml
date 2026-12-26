@@ -36,14 +36,16 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install Dependencies
+      - name: Install Build Toolchain Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Ensure App Requirements Exist
+      - name: Ensure Mobile App Requirements Exist
         run: |
-          cp requirements.txt app/requirements.txt || true
+          if [ ! -f "app/requirements.txt" ]; then
+            echo -e "flet\npydantic\nsupabase" > app/requirements.txt
+          fi
 
       - name: Compile Release APK via Flet CLI
         run: |
