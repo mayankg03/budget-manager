@@ -38,7 +38,7 @@ jobs:
 
       - name: Compile Release APK via Flet CLI
         run: |
-          flet build apk app/main.py --project "Budget Manager" --org "com.mayankg.budgetmanager"
+          flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager"
 
       - name: Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
