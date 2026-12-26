@@ -41,6 +41,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Ensure App Requirements Exist
+        run: |
+          cp requirements.txt app/requirements.txt || true
+
       - name: Compile Release APK via Flet CLI
         run: |
           yes | flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" --verbose
