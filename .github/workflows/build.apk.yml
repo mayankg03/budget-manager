@@ -44,7 +44,7 @@ jobs:
       - name: Ensure Mobile App Requirements Exist
         run: |
           if [ ! -f "app/requirements.txt" ]; then
-            echo -e "flet\npydantic\nsupabase" > app/requirements.txt
+            echo -e "flet\npydantic>=2.0.0\nsupabase>=2.0.0" > app/requirements.txt
           fi
 
       - name: Compile Release APK via Flet CLI

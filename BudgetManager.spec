@@ -35,5 +35,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    version='C:/Users/mayan/AppData/Local/Temp/a9b731f5-4f17-4a4f-bab8-eb5cd075035a',
+    version='C:/Users/mayan/AppData/Local/Temp/220db6cf-1985-4f03-90e4-83cc15ab92cc',
 )

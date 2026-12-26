@@ -1,25 +1,9 @@
-# Python & Virtual Environments
-__pycache__/
-*.py[cod]
-*$py.class
 .venv/
-venv/
-env/
-
-# Flet & PyInstaller Build Artifacts
+__pycache__/
+*.pyc
+*.db
 build/
 dist/
 *.spec
 *.pkg
-
-# Local SQLite Database & Backups
-*.db
-*.sqlite3
-Budget_Manager_Backup_*.json
-Budget_Statement_*.csv
-
-# Operating System & IDE Artifacts
-.vscode/
-.idea/
 .DS_Store
-Thumbs.db

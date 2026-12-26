@@ -1,8 +1,3 @@
--- =====================================================================
--- Budget Manager: Unified Idempotent Supabase Cloud Schema
--- Paste and execute this script directly inside your Supabase SQL Editor.
--- =====================================================================
-
 CREATE TABLE IF NOT EXISTS public.transactions (
     id UUID PRIMARY KEY,
     amount NUMERIC(12, 2) NOT NULL,
@@ -33,7 +28,6 @@ CREATE TABLE IF NOT EXISTS public.categories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc', NOW())
 );
 
--- Backward-Compatible Column Migrations
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'transactions' AND column_name = 'sub_category') THEN
@@ -47,7 +41,6 @@ BEGIN
     END IF;
 END $$;
 
--- Row Level Security (RLS) Permissive Access Rules
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.budgets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
