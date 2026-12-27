@@ -20,13 +20,14 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Flutter SDK
+      - name: Set up Flutter SDK (Pinned to 3.24.5 for Flet 0.28 Compatibility)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.24.5"
           channel: "stable"
           cache: false
 
-      - name: Configure Android SDK 34, NDK & Licenses
+      - name: Configure Android SDK & Licenses
         run: |
           mkdir -p "$ANDROID_HOME/licenses" || true
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
@@ -48,9 +49,9 @@ jobs:
 
       - name: Clean & Compile Android Release APK
         run: |
-          rm -rf ~/.flet build/
+          rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || (echo "=== GRADLE FAILURE DUMP ===" && find ~/.flet build -name "*.log" -exec cat {} + && exit 1)
+          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || (echo "=== GRADLE FAILURE DUMP ===" && find /tmp -name "*.log" -exec cat {} + && exit 1)
 
       - name: Locate & Upload Installable Release APK
         uses: actions/upload-artifact@v4
