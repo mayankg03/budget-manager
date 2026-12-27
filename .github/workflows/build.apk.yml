@@ -56,17 +56,22 @@ jobs:
           # Step 1: Let Flet scaffold site-packages and assets
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           
-          # Step 2: Export SERIOUS_PYTHON_SITE_PACKAGES and compile debug APK
+          # Step 2: Strip debug banner and build production release APK
           if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
             sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml || true
             find /home/runner/.pub-cache -name "pubspec.yaml" -exec sed -i 's/>=3\.9/>=3.7/g' {} + || true
             flutter pub get
             
-            # Export the exact environment variable required by serious_python_android line 88
+            # Disable the Flutter debug banner in Dart code
+            find lib -name "*.dart" -exec sed -i 's/MaterialApp(/MaterialApp(debugShowCheckedModeBanner: false, /g' {} + || true
+            
             export SERIOUS_PYTHON_SITE_PACKAGES="$GITHUB_WORKSPACE/app/build/site-packages"
-            flutter build apk --debug --verbose
+            
+            # Build release APK without any debug watermark
+            flutter build apk --release --verbose || flutter build apk --profile --verbose
           fi
+
 
       - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
