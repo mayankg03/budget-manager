@@ -26,20 +26,21 @@ jobs:
           channel: "stable"
           cache: false
 
-      - name: Accept All Android Licenses
+      - name: Configure Android SDK 34, NDK & Licenses
         run: |
           mkdir -p "$ANDROID_HOME/licenses" || true
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
           printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
           printf "\nd975441125791c08011269672971e3a4f8631efe" > "$ANDROID_HOME/licenses/android-sdk-arm-dbt-license"
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
 
       - name: Set up Python Runtime
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies
+      - name: Install Toolchain Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade flet==0.28.2
@@ -49,7 +50,7 @@ jobs:
         run: |
           rm -rf ~/.flet build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v
+          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || (echo "=== GRADLE FAILURE DUMP ===" && find ~/.flet build -name "*.log" -exec cat {} + && exit 1)
 
       - name: Locate & Upload Installable Release APK
         uses: actions/upload-artifact@v4
