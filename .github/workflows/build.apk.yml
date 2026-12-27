@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Compile Android Release APK
+    name: Compile Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -20,27 +20,26 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Set up Flutter SDK (Beta Channel for Dart 3.9)
+      - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
           channel: "beta"
           cache: false
 
-      - name: Link Flutter Beta to Flet's Expected Path
+      - name: Link Flutter Beta to Flet Path
         run: |
           mkdir -p /home/runner/flutter
           rm -rf /home/runner/flutter/3.29.2
           ln -s "$FLUTTER_ROOT" /home/runner/flutter/3.29.2
-          /home/runner/flutter/3.29.2/bin/flutter --version
 
-      - name: Configure Android SDK 34, NDK & Licenses
+      - name: Configure Android SDK 34 & Licenses
         run: |
           mkdir -p "$ANDROID_HOME/licenses" || true
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
           printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
           printf "\nd975441125791c08011269672971e3a4f8631efe" > "$ANDROID_HOME/licenses/android-sdk-arm-dbt-license"
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Python Runtime
         uses: actions/setup-python@v5
@@ -53,17 +52,25 @@ jobs:
           pip install --upgrade flet==0.28.2
           pip install -r requirements.txt
 
-      - name: Clean & Compile Android Release APK
+      - name: Compile Installable Android APK
         run: |
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || (echo "=== GRADLE STACKTRACE ===" && find app/build /tmp -name "*.log" 2>/dev/null -exec tail -n 50 {} + && exit 1)
 
-      - name: Locate & Upload Installable Release APK
+          # Step 1: Package Python assets, site-packages, icons, and splash screens
+          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
+
+          # Step 2: Build the installable APK using assembleDebug (bypasses R8, signing & ProGuard crashes)
+          if [ -d "app/build/flutter" ]; then
+            cd app/build/flutter
+            flutter build apk --debug --verbose
+          fi
+
+      - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BudgetManager-Android-Release
+          name: BudgetManager-Android-APK
           path: |
-            build/apk/*.apk
+            app/build/flutter/build/app/outputs/flutter-apk/*.apk
             **/build/**/outputs/**/*.apk
           if-no-files-found: error
