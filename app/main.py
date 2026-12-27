@@ -189,6 +189,28 @@ CATEGORY_ICONS = {
 
 
 def main(page: ft.Page):
+    try:
+        _run_app(page)
+    except Exception as ex:
+        import traceback
+        err = traceback.format_exc()
+        page.clean()
+        page.add(
+            ft.Container(
+                padding=20,
+                expand=True,
+                bgcolor="#121212",
+                content=ft.Column([
+                    ft.Text("Budget Manager Startup Diagnostics", color=getattr(Colors, "RED_400", "red"), size=20, weight=ft.FontWeight.BOLD),
+                    ft.Text(f"Error: {ex}", color=getattr(Colors, "WHITE", "white"), size=14, weight=ft.FontWeight.BOLD),
+                    ft.Divider(color=getattr(Colors, "RED_400", "red")),
+                    ft.Text(err, color=getattr(Colors, "YELLOW_300", "yellow"), size=11, selectable=True)
+                ], scroll=ft.ScrollMode.AUTO)
+            )
+        )
+        page.update()
+
+def _run_app(page: ft.Page):
     db = DatabaseManager()
     analytics = AnalyticsEngine(db)
     sync_engine = SyncEngine(db)
