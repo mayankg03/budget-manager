@@ -24,7 +24,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          cache: true
+          cache: false
 
       - name: Accept Android SDK Licenses
         run: |
@@ -38,20 +38,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
-      - name: Install Build Toolchain Dependencies
+      - name: Install Latest Flet Build Toolchain
         run: |
           python -m pip install --upgrade pip
-          pip install flet
+          pip install --upgrade "flet>=0.26.0"
           if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
 
-      - name: Ensure Mobile App Requirements Exist
+      - name: Ensure Mobile App Requirements
         run: |
           mkdir -p app
           if [ ! -f "app/requirements.txt" ]; then
-            echo -e "flet\npydantic>=2.0.0\nsupabase>=2.0.0" > app/requirements.txt
+            echo -e "flet>=0.26.0\npydantic>=2.0.0\nsupabase>=2.0.0" > app/requirements.txt
           fi
+
+      - name: Clean Previous Build Cache
+        run: |
+          rm -rf ~/.flet
+          rm -rf build/
 
       - name: Compile Release APK via Flet CLI
         run: |
