@@ -54,7 +54,7 @@ jobs:
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
-            python3 -c "c=open('pubspec.yaml').read(); c=c.replace('dependency_overrides:', 'dependency_overrides:\n  webview_flutter_android: 4.10.0') if 'dependency_overrides:' in c else c+'\ndependency_overrides:\n  webview_flutter_android: 4.10.0\n'; open('pubspec.yaml','w').write(c)"
+            sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml
             flutter pub get
             flutter build apk --debug --verbose
           fi
