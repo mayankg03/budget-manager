@@ -15,20 +15,24 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java Development Kit (JDK 17)
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
-
-      - name: Set up Android SDK Tools & Accept Licenses
-        run: |
-          yes | sdkmanager --licenses || true
 
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
           cache: true
+
+      - name: Accept Android SDK Licenses
+        run: |
+          mkdir -p $ANDROID_HOME/licenses
+          yes | flutter doctor --android-licenses || true
+          touch $ANDROID_HOME/licenses/android-sdk-license
+          echo "24333f8a63b6825ea9c5514f83c2829b004d1fee" >> $ANDROID_HOME/licenses/android-sdk-license
+          echo "84831b9409646a918e30573bab4c9c91346d8abd" >> $ANDROID_HOME/licenses/android-sdk-preview-license
 
       - name: Set up Python Runtime
         uses: actions/setup-python@v5
@@ -39,23 +43,23 @@ jobs:
       - name: Install Build Toolchain Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install flet
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
 
       - name: Ensure Mobile App Requirements Exist
         run: |
+          mkdir -p app
           if [ ! -f "app/requirements.txt" ]; then
             echo -e "flet\npydantic>=2.0.0\nsupabase>=2.0.0" > app/requirements.txt
           fi
 
       - name: Compile Release APK via Flet CLI
         run: |
-          yes | flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" --verbose
+          flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" --verbose
 
       - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BudgetManager-Android-Release
-          path: |
-            build/app/outputs/flutter-apk/*.apk
-            **/*.apk
+          path: build/apk/*.apk
           if-no-files-found: error
