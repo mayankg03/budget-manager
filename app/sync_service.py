@@ -1,4 +1,6 @@
 ﻿
+from datetime import datetime
+
 from typing import Any, List
 
 from supabase import Client, create_client
@@ -23,6 +25,8 @@ class SyncEngine:
 
         self.client: Any = None
 
+        self.last_error: str = ""
+
         self._init_client()
 
     def _init_client(self) -> None:
@@ -43,7 +47,9 @@ class SyncEngine:
 
                 self.client = create_client(config.SUPABASE_URL, config.SUPABASE_KEY)
 
-            except Exception:
+            except Exception as e:
+
+                self.last_error = f"Client Init: {e}"
 
                 self.client = None
 
@@ -51,11 +57,15 @@ class SyncEngine:
 
         if not self.client:
 
-            return False
+            self._init_client()
+
+            if not self.client:
+
+                return False
 
         try:
 
-            # 1. Sync Transactions
+            # 1. Push Unsynced Local Transactions
 
             unsynced = self.db.get_unsynced_transactions()
 
@@ -107,6 +117,8 @@ class SyncEngine:
 
                 self.db.mark_transactions_synced(synced_ids)
 
+            # 2. Pull Remote Transactions
+
             response = (
 
                 self.client.table("transactions")
@@ -123,11 +135,7 @@ class SyncEngine:
 
                 self.db.merge_remote_transactions(response.data)
 
-            # 2. Sync Preferences (Dark/Light Mode)
-
-            local_theme = self.db.get_preference("theme_mode", "LIGHT")
-
-            self.client.table("preferences").upsert([{"key": "theme_mode", "value": local_theme}]).execute()
+            # 3. Pull Remote Preferences (theme)
 
             pref_res = self.client.table("preferences").select("*").eq("key", "theme_mode").execute()
 
@@ -135,13 +143,41 @@ class SyncEngine:
 
                 remote_theme = pref_res.data[0].get("value")
 
-                if remote_theme and remote_theme != local_theme:
+                if remote_theme:
 
                     self.db.set_preference("theme_mode", remote_theme)
 
+            else:
+
+                local_theme = self.db.get_preference("theme_mode", "DARK")
+
+                self.client.table("preferences").upsert([{"key": "theme_mode", "value": local_theme}]).execute()
+
+            self.last_error = ""
+
             return True
+
+        except Exception as e:
+
+            self.last_error = str(e)
+
+            return False
+
+    def push_preference(self, key: str, value: str) -> None:
+
+        if not self.client:
+
+            self._init_client()
+
+            if not self.client:
+
+                return
+
+        try:
+
+            self.client.table("preferences").upsert([{"key": key, "value": value}]).execute()
 
         except Exception:
 
-            return False
+            pass
 

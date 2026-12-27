@@ -1123,7 +1123,13 @@ def _run_app(page: ft.Page):
     def toggle_theme(e):
         is_dark = e.control.value
         page.theme_mode = ft.ThemeMode.DARK if is_dark else ft.ThemeMode.LIGHT
-        db.set_preference("theme_mode", "DARK" if is_dark else "LIGHT")
+
+        new_mode = "DARK" if is_dark else "LIGHT"
+
+        db.set_preference("theme_mode", new_mode)
+
+        sync_engine.push_preference("theme_mode", new_mode)
+
         page.update()
 
     dark_mode_switch = ft.Switch(
