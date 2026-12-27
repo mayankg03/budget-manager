@@ -1,4 +1,4 @@
-﻿name: Build Android APK
+name: Build Android APK
 
 on:
   push:
@@ -51,26 +51,11 @@ jobs:
         run: |
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          
-          # Step 1: Let Flet prepare all Python site-packages, icons, and splash screens
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
-          
-          # Step 2: Inject webview_flutter_android: 4.10.0 cleanly under existing dependency_overrides
           if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
-            python3 -c "
-with open('pubspec.yaml', 'r') as f:
-    text = f.read()
-if 'dependency_overrides:' in text:
-    text = text.replace('dependency_overrides:', 'dependency_overrides:\n  webview_flutter_android: 4.10.0')
-else:
-    text += '\ndependency_overrides:\n  webview_flutter_android: 4.10.0\n'
-with open('pubspec.yaml', 'w') as f:
-    f.write(text)
-"
+            python3 -c "c=open('pubspec.yaml').read(); c=c.replace('dependency_overrides:', 'dependency_overrides:\n  webview_flutter_android: 4.10.0') if 'dependency_overrides:' in c else c+'\ndependency_overrides:\n  webview_flutter_android: 4.10.0\n'; open('pubspec.yaml','w').write(c)"
             flutter pub get
-            
-            # Step 3: Build debug APK (skips R8, ProGuard, and keystore signing)
             flutter build apk --debug --verbose
           fi
 
