@@ -34,7 +34,6 @@ class AnalyticsEngine:
             elif r.type == TransactionType.EXPENSE:
                 overall_savings -= r.amount
 
-        # Financial Year Quarter Calculations
         y, m = map(int, target_month.split("-"))
         if m in [4, 5, 6]:
             quarter_months = [f"{y}-04", f"{y}-05", f"{y}-06"]
