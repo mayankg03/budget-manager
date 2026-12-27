@@ -236,7 +236,7 @@ def main(page: ft.Page):
         return CATEGORY_ICONS.get(cat, getattr(Icons, "LABEL_OUTLINE", "label"))
 
     balance_text = ft.Text(
-        "â‚¹0.00",
+        "₹0.00",
         size=28,
         weight=ft.FontWeight.BOLD,
         color=getattr(Colors, "GREEN_700", "green"),
@@ -245,10 +245,10 @@ def main(page: ft.Page):
     def refresh_balance():
         bal = db.get_current_balance()
         if is_balance_masked:
-            balance_text.value = "â‚¹ â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+            balance_text.value = "₹ â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
             balance_text.color = getattr(Colors, "GREY_600", "grey")
         else:
-            balance_text.value = f"â‚¹{bal:,.2f}"
+            balance_text.value = f"₹{bal:,.2f}"
             balance_text.color = (
                 getattr(Colors, "GREEN_700", "green")
                 if bal >= 0
@@ -286,9 +286,9 @@ def main(page: ft.Page):
     )
 
     amount_field = ft.TextField(
-        label="Amount (â‚¹)",
+        label="Amount (₹)",
         keyboard_type=ft.KeyboardType.NUMBER,
-        prefix_text="â‚¹ ",
+        prefix_text="₹ ",
         hint_text="e.g. 150",
         autofocus=True,
     )
@@ -658,7 +658,7 @@ def main(page: ft.Page):
                                             controls=[
                                                 ft.Container(
                                                     content=ft.Text(
-                                                        f"{prefix}â‚¹{r.amount:,.2f}",
+                                                        f"{prefix}₹{r.amount:,.2f}",
                                                         color=badge_text_color,
                                                         weight=ft.FontWeight.BOLD,
                                                     ),
@@ -699,7 +699,7 @@ def main(page: ft.Page):
                                             color=getattr(Colors, "GREY_600", "grey"),
                                         ),
                                         ft.Text(
-                                            f"Balance Left: â‚¹{r.running_balance:,.2f}",
+                                            f"Balance Left: ₹{r.running_balance:,.2f}",
                                             size=11,
                                             weight=ft.FontWeight.W_500,
                                             color=getattr(
@@ -762,25 +762,25 @@ def main(page: ft.Page):
         f"Health Summary: {current_month}", size=17, weight=ft.FontWeight.BOLD
     )
     income_metric = ft.Text(
-        "â‚¹0.00", size=14, weight=ft.FontWeight.BOLD, color=COLOR_INCOME_TEXT
+        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=COLOR_INCOME_TEXT
     )
     expense_metric = ft.Text(
-        "â‚¹0.00", size=14, weight=ft.FontWeight.BOLD, color=COLOR_EXPENSE_TEXT
+        "₹0.00", size=14, weight=ft.FontWeight.BOLD, color=COLOR_EXPENSE_TEXT
     )
     monthly_savings_metric = ft.Text(
-        "â‚¹0.00",
+        "₹0.00",
         size=14,
         weight=ft.FontWeight.BOLD,
         color=getattr(Colors, "BLUE_700", "blue"),
     )
     quarterly_savings_metric = ft.Text(
-        "â‚¹0.00",
+        "₹0.00",
         size=14,
         weight=ft.FontWeight.BOLD,
         color=getattr(Colors, "INDIGO_700", "indigo"),
     )
     overall_savings_metric = ft.Text(
-        "â‚¹0.00",
+        "₹0.00",
         size=14,
         weight=ft.FontWeight.BOLD,
         color=getattr(Colors, "PURPLE_800", "purple"),
@@ -793,11 +793,11 @@ def main(page: ft.Page):
     )
     budget_label = ft.Text("Initializing...", size=12)
     safe_spend_badge = ft.Text(
-        "Safe daily spend: â‚¹0.00", size=13, weight=ft.FontWeight.W_600
+        "Safe daily spend: ₹0.00", size=13, weight=ft.FontWeight.W_600
     )
 
     budget_input = ft.TextField(
-        label="Base Cap (â‚¹)", value="10000", width=140, dense=True
+        label="Base Cap (₹)", value="10000", width=140, dense=True
     )
     category_metrics_col = ft.Column(spacing=4)
     payment_metrics_col = ft.Column(spacing=4)
@@ -934,11 +934,11 @@ def main(page: ft.Page):
     def load_monthly_report():
         rep = analytics.generate_health_report(current_month)
         report_title.value = f"Health Summary: {current_month}"
-        income_metric.value = f"â‚¹{rep.total_income:,.2f}"
-        expense_metric.value = f"â‚¹{rep.total_expense:,.2f}"
-        monthly_savings_metric.value = f"â‚¹{rep.monthly_net_savings:,.2f}"
-        quarterly_savings_metric.value = f"â‚¹{rep.quarterly_net_savings:,.2f}"
-        overall_savings_metric.value = f"â‚¹{rep.overall_cumulative_savings:,.2f}"
+        income_metric.value = f"₹{rep.total_income:,.2f}"
+        expense_metric.value = f"₹{rep.total_expense:,.2f}"
+        monthly_savings_metric.value = f"₹{rep.monthly_net_savings:,.2f}"
+        quarterly_savings_metric.value = f"₹{rep.quarterly_net_savings:,.2f}"
+        overall_savings_metric.value = f"₹{rep.overall_cumulative_savings:,.2f}"
 
         budget_input.value = str(int(rep.budget_cap))
         pct = rep.budget_used_percentage
@@ -947,22 +947,22 @@ def main(page: ft.Page):
         if pct >= 100.0:
             budget_progress.color = getattr(Colors, "RED_600", "red")
             budget_label.value = (
-                f"Overbudget! Used {pct}% of â‚¹{rep.effective_budget_cap:,.0f}"
+                f"Overbudget! Used {pct}% of ₹{rep.effective_budget_cap:,.0f}"
             )
             budget_label.color = getattr(Colors, "RED_700", "red")
         elif pct >= 80.0:
             budget_progress.color = getattr(Colors, "ORANGE_600", "orange")
             budget_label.value = (
-                f"Warning! Used {pct}% of â‚¹{rep.effective_budget_cap:,.0f}"
+                f"Warning! Used {pct}% of ₹{rep.effective_budget_cap:,.0f}"
             )
             budget_label.color = getattr(Colors, "ORANGE_800", "orange")
         else:
             budget_progress.color = getattr(Colors, "BLUE_600", "blue")
-            budget_label.value = f"Healthy: Used {pct}% of â‚¹{rep.effective_budget_cap:,.0f} (includes â‚¹{rep.rollover_buffer:,.0f} rollover)"
+            budget_label.value = f"Healthy: Used {pct}% of ₹{rep.effective_budget_cap:,.0f} (includes ₹{rep.rollover_buffer:,.0f} rollover)"
             budget_label.color = getattr(Colors, "GREEN_800", "green")
 
         safe_spend_badge.value = (
-            f"Safe daily spend: â‚¹{rep.safe_daily_spend:,.2f} ({rep.days_remaining}"
+            f"Safe daily spend: ₹{rep.safe_daily_spend:,.2f} ({rep.days_remaining}"
             " days remaining)"
         )
 
@@ -984,7 +984,7 @@ def main(page: ft.Page):
                         controls=[
                             ft.Text(f"{cat} ({cat_pct:.1f}%)", size=12),
                             ft.Text(
-                                f"â‚¹{amount:,.2f}", weight=ft.FontWeight.W_600, size=12
+                                f"₹{amount:,.2f}", weight=ft.FontWeight.W_600, size=12
                             ),
                         ],
                     )
@@ -1008,7 +1008,7 @@ def main(page: ft.Page):
                         controls=[
                             ft.Text(f"{mode} Channel ({m_pct:.1f}%)", size=12),
                             ft.Text(
-                                f"â‚¹{amount:,.2f}", weight=ft.FontWeight.W_600, size=12
+                                f"₹{amount:,.2f}", weight=ft.FontWeight.W_600, size=12
                             ),
                         ],
                     )
