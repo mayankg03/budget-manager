@@ -41,12 +41,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies & Pre-Patch Flet Template
+      - name: Install Toolchain Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade flet==0.28.2
           pip install -r requirements.txt
-          flutter pub cache add webview_flutter_android -v 4.10.0 || true
 
 
       - name: Compile Installable Android APK
@@ -54,19 +53,20 @@ jobs:
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
           
-          # Step 1: Package Python app and assets
+          # Step 1: Let Flet scaffold site-packages and assets
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           
-          # Step 2: Patch any cached pubspec specifying Dart 3.9 down to 3.7
-          find /home/runner/.pub-cache -name "pubspec.yaml" -exec sed -i 's/>=3\.9/>=3.7/g' {} + || true
-          
-          if [ ! -f "build/apk/budget_manager.apk" ] && [ -d "app/build/flutter" ]; then
+          # Step 2: Export SERIOUS_PYTHON_SITE_PACKAGES and compile debug APK
+          if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
-            sed -i 's/webview_flutter_android: .*/webview_flutter_android: 4.10.0/g' pubspec.yaml || true
+            sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml || true
+            find /home/runner/.pub-cache -name "pubspec.yaml" -exec sed -i 's/>=3\.9/>=3.7/g' {} + || true
             flutter pub get
+            
+            # Export the exact environment variable required by serious_python_android line 88
+            export SERIOUS_PYTHON_SITE_PACKAGES="$GITHUB_WORKSPACE/app/build/site-packages"
             flutter build apk --debug --verbose
           fi
-
 
       - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
