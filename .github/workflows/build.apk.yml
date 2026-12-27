@@ -20,7 +20,7 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Flutter SDK (Beta Channel for Dart 3.9 Support)
+      - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
           channel: "beta"
