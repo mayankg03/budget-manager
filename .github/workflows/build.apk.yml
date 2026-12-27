@@ -41,20 +41,31 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Toolchain Dependencies
+      - name: Install Dependencies & Pre-Patch Flet Template
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade flet==0.28.2
           pip install -r requirements.txt
+
+          python3 -c "
+import pathlib, site
+for p in site.getsitepackages():
+    for pub in pathlib.Path(p).glob('**/pubspec.yaml'):
+        txt = pub.read_text()
+        if 'webview_flutter_android' in txt:
+            txt = txt.replace('webview_flutter_android: ^4.0.0', 'webview_flutter_android: 4.10.0')
+            txt = txt.replace('webview_flutter_android: ^4.', 'webview_flutter_android: 4.10.0')
+            pub.write_text(txt)
+"
 
       - name: Compile Installable Android APK
         run: |
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
-          if [ -d "app/build/flutter" ]; then
+          if [ ! -f "build/apk/budget_manager.apk" ] && [ -d "app/build/flutter" ]; then
             cd app/build/flutter
-            sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml
+            sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml || true
             flutter pub get
             flutter build apk --debug --verbose
           fi
@@ -64,6 +75,7 @@ jobs:
         with:
           name: BudgetManager-Android-APK
           path: |
+            build/apk/*.apk
             app/build/flutter/build/app/outputs/flutter-apk/*.apk
             **/build/**/outputs/**/*.apk
           if-no-files-found: error
