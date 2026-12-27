@@ -4,6 +4,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+_app_dir = os.path.dirname(os.path.abspath(__file__))
+if _app_dir not in sys.path:
+    sys.path.insert(0, _app_dir)
 
 import flet as ft
 
@@ -34,6 +37,7 @@ except ModuleNotFoundError:
     from config import config
     from database import DatabaseManager
     from models import PaymentMode, TransactionCreate, TransactionType
+    from sync_service import SyncEngine
 
 EXPENSE_TAXONOMY = {
     "Living & Rent": [
@@ -245,7 +249,7 @@ def main(page: ft.Page):
     def refresh_balance():
         bal = db.get_current_balance()
         if is_balance_masked:
-            balance_text.value = "₹ â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+            balance_text.value = "₹ ••••••••"
             balance_text.color = getattr(Colors, "GREY_600", "grey")
         else:
             balance_text.value = f"₹{bal:,.2f}"
@@ -615,7 +619,7 @@ def main(page: ft.Page):
 
                 title = r.category
                 if r.sub_category:
-                    title += f" â€¢ {r.sub_category}"
+                    title += f" • {r.sub_category}"
                 if r.sub_detail:
                     title += f" ({r.sub_detail})"
 

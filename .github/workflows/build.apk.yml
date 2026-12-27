@@ -56,31 +56,31 @@ jobs:
           # Step 1: Let Flet scaffold site-packages and assets
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           
-          # Step 2: Strip debug banner and compile release APK
+          # Step 2: Strip debug watermark, export prereqs, and build debug apk
           if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
             sed -i 's/webview_flutter_android:.*/webview_flutter_android: 4.10.0/g' pubspec.yaml || true
             find /home/runner/.pub-cache -name "pubspec.yaml" -exec sed -i 's/>=3\.9/>=3.7/g' {} + || true
             flutter pub get
             
-            # Remove the Flutter debug banner watermark
+            # Disable Flutter debug banner watermark
             find lib -name "*.dart" -exec sed -i 's/MaterialApp(/MaterialApp(debugShowCheckedModeBanner: false, /g' {} + || true
             
             export SERIOUS_PYTHON_SITE_PACKAGES="$GITHUB_WORKSPACE/app/build/site-packages"
-            flutter build apk --release --verbose || flutter build apk --debug --verbose
+            flutter build apk --debug --verbose
             cd "$GITHUB_WORKSPACE"
           fi
 
           # Step 3: Copy only the finalized APK into a clean root folder
           mkdir -p release_apk
-          APK_FILE=$(find app/build/flutter/build/app/outputs build/apk -name "*.apk" | head -n 1)
-          if [ -n "$APK_FILE" ]; then
-            cp "$APK_FILE" release_apk/BudgetManager.apk
+          APK_FOUND=$(find app/build/flutter/build/app/outputs build/apk -name "*.apk" | head -n 1)
+          if [ -n "$APK_FOUND" ]; then
+            cp "$APK_FOUND" release_apk/BudgetManager.apk
           fi
 
       - name: Upload Clean Single APK File
         uses: actions/upload-artifact@v4
         with:
           name: BudgetManager-Android-APK
-          path: release_apk/BudgetManager.apk
+          path: release_apk/BudgetManager.apk"
           if-no-files-found: error
