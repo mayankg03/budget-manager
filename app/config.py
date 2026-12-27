@@ -1,6 +1,11 @@
-﻿class AppConfig:
+﻿
+class AppConfig:
+
     def __init__(self):
-        self.SUPABASE_URL: str = "https://your-project-id.supabase.co"
-        self.SUPABASE_KEY: str = "your-anon-key-placeholder"
+
+        self.SUPABASE_URL: str = "https://wizfelltxoiuwbrsuzch.supabase.co"
+
+        self.SUPABASE_KEY: str = "sb_publishable_oNgJn25z5xgkcNHNiN42Jg_WBOeJllB"
 
 config = AppConfig()
+
