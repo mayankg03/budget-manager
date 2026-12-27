@@ -1,4 +1,5 @@
 from datetime import date
+import importlib
 import os
 import sys
 
@@ -6,19 +7,17 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 import flet as ft
 
-# Ensure flet.dropdown is safely mapped in all versions with zero Pylance warnings
-import importlib
-
+# Universal dropdown import resolution across all Flet versions
 try:
-  from flet import dropdown
+    from flet import dropdown
 except Exception:
-  try:
-    dropdown = importlib.import_module("flet.dropdown")
-  except Exception:
-    dropdown = getattr(ft, "dropdown", None)
+    try:
+        dropdown = importlib.import_module("flet.dropdown")
+    except Exception:
+        dropdown = getattr(ft, "dropdown", None)
 
 if not hasattr(ft, "dropdown") and dropdown is not None:
-  ft.dropdown = dropdown
+    ft.dropdown = dropdown
 
 # Universal cross-version Enum resolution for Icons and Colors
 Icons = getattr(ft, "Icons", getattr(ft, "icons", None))
@@ -194,19 +193,31 @@ def main(page: ft.Page):
     saved_theme = db.get_preference("theme_mode", "LIGHT")
     page.theme_mode = ft.ThemeMode.DARK if saved_theme == "DARK" else ft.ThemeMode.LIGHT
 
-    # 2. Adaptive Viewport Optimization
+    # 2. Adaptive Viewport Optimization (Multi-Platform Safe)
     page.title = "Budget Manager"
     page.padding = 0
 
-    if page.platform in [
-        ft.PagePlatform.WINDOWS,
-        ft.PagePlatform.MACOS,
-        ft.PagePlatform.LINUX,
+    if str(getattr(page, "platform", "")).lower() in [
+        "windows",
+        "macos",
+        "linux",
+        "pageplatform.windows",
+        "pageplatform.macos",
+        "pageplatform.linux",
     ]:
-        page.window_width = 480
-        page.window_height = 880
-        page.window_min_width = 380
-        page.window_min_height = 640
+        try:
+            if hasattr(page, "window") and hasattr(page.window, "width"):
+                page.window.width = 480
+                page.window.height = 880
+                page.window.min_width = 380
+                page.window.min_height = 640
+            else:
+                page.window_width = 480
+                page.window_height = 880
+                page.window_min_width = 380
+                page.window_min_height = 640
+        except Exception:
+            pass
 
     sync_engine.sync()
 
