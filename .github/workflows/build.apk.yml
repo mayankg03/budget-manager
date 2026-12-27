@@ -49,7 +49,7 @@ jobs:
         run: |
           rm -rf ~/.flet build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" --no-tree-shake-icons -v
+          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v
 
       - name: Locate & Upload Installable Release APK
         uses: actions/upload-artifact@v4
