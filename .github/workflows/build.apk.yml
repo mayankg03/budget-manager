@@ -28,9 +28,8 @@ jobs:
 
       - name: Accept Android SDK Licenses
         run: |
-          mkdir -p $ANDROID_HOME/licenses
+          mkdir -p $ANDROID_HOME/licenses || true
           yes | flutter doctor --android-licenses || true
-          touch $ANDROID_HOME/licenses/android-sdk-license
           echo "24333f8a63b6825ea9c5514f83c2829b004d1fee" >> $ANDROID_HOME/licenses/android-sdk-license
           echo "84831b9409646a918e30573bab4c9c91346d8abd" >> $ANDROID_HOME/licenses/android-sdk-preview-license
 
@@ -39,31 +38,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Latest Flet Build Toolchain
+      - name: Install Toolchain Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade "flet>=0.26.0"
-          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+          pip install --upgrade flet==0.28.2
+          pip install -r requirements.txt
 
-      - name: Ensure Mobile App Requirements
+      - name: Clean Cache & Compile Release APK
         run: |
-          mkdir -p app
-          if [ ! -f "app/requirements.txt" ]; then
-            echo -e "flet>=0.26.0\npydantic>=2.0.0\nsupabase>=2.0.0" > app/requirements.txt
-          fi
-
-      - name: Clean Previous Build Cache
-        run: |
-          rm -rf ~/.flet
-          rm -rf build/
-
-      - name: Compile Release APK via Flet CLI
-        run: |
+          rm -rf ~/.flet build/
           flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" --verbose
 
       - name: Locate & Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BudgetManager-Android-Release
-          path: build/apk/*.apk
+          path: |
+            build/apk/*.apk
+            **/outputs/**/*.apk
           if-no-files-found: error
