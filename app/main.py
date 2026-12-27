@@ -1347,15 +1347,15 @@ def _run_app(page: ft.Page):
         selected_index=0,
         on_change=on_nav_change,
         destinations=[
-            ft.NavigationDestination(
+            getattr(ft, 'NavigationBarDestination', getattr(ft, 'NavigationDestination', None))(
                 icon=getattr(Icons, "CALENDAR_MONTH", "calendar_month"),
                 label="Ledger",
             ),
-            ft.NavigationDestination(
+            getattr(ft, 'NavigationBarDestination', getattr(ft, 'NavigationDestination', None))(
                 icon=getattr(Icons, "PIE_CHART_OUTLINE", "pie_chart"),
                 label="Report",
             ),
-            ft.NavigationDestination(
+            getattr(ft, 'NavigationBarDestination', getattr(ft, 'NavigationDestination', None))(
                 icon=getattr(Icons, "SETTINGS", "settings"), label="Settings"
             ),
         ],
