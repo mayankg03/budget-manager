@@ -1,3 +1,8 @@
+﻿-- =====================================================================
+-- Budget Manager: Unified Production Supabase Cloud Schema
+-- Paste and execute this script directly inside your Supabase SQL Editor.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS public.transactions (
     id UUID PRIMARY KEY,
     amount NUMERIC(12, 2) NOT NULL,
@@ -28,6 +33,12 @@ CREATE TABLE IF NOT EXISTS public.categories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc', NOW())
 );
 
+CREATE TABLE IF NOT EXISTS public.preferences (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT TIMEZONE('utc', NOW())
+);
+
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'transactions' AND column_name = 'sub_category') THEN
@@ -44,6 +55,7 @@ END $$;
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.budgets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.preferences ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public Anon Transactions Full Access" ON public.transactions;
 CREATE POLICY "Public Anon Transactions Full Access" ON public.transactions
@@ -55,4 +67,8 @@ CREATE POLICY "Public Anon Budgets Full Access" ON public.budgets
 
 DROP POLICY IF EXISTS "Public Anon Categories Full Access" ON public.categories;
 CREATE POLICY "Public Anon Categories Full Access" ON public.categories
+    FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public Anon Preferences Full Access" ON public.preferences;
+CREATE POLICY "Public Anon Preferences Full Access" ON public.preferences
     FOR ALL USING (true) WITH CHECK (true);
