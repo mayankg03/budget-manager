@@ -20,14 +20,13 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Flutter SDK (Pinned to 3.24.5 for Flet 0.28 Compatibility)
+      - name: Set up Flutter SDK (Beta Channel for Dart 3.9 Support)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.24.5"
-          channel: "stable"
+          channel: "beta"
           cache: false
 
-      - name: Configure Android SDK & Licenses
+      - name: Configure Android SDK 34 & Licenses
         run: |
           mkdir -p "$ANDROID_HOME/licenses" || true
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
@@ -41,7 +40,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Toolchain Dependencies
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade flet==0.28.2
@@ -51,7 +50,7 @@ jobs:
         run: |
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
-          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || (echo "=== GRADLE FAILURE DUMP ===" && find /tmp -name "*.log" -exec cat {} + && exit 1)
+          flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v
 
       - name: Locate & Upload Installable Release APK
         uses: actions/upload-artifact@v4
