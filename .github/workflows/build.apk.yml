@@ -20,17 +20,12 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Set up Flutter SDK (Beta)
+      - name: Set up Flutter SDK (Stable 3.29.2)
         uses: subosito/flutter-action@v2
         with:
-          channel: "beta"
+          channel: "stable"
+          flutter-version: "3.29.2"
           cache: false
-
-      - name: Link Flutter Beta to Flet Path
-        run: |
-          mkdir -p /home/runner/flutter
-          rm -rf /home/runner/flutter/3.29.2
-          ln -s "$FLUTTER_ROOT" /home/runner/flutter/3.29.2
 
       - name: Configure Android SDK 34 & Licenses
         run: |
@@ -55,20 +50,19 @@ jobs:
       - name: Compile Installable Android APK
         run: |
           rm -rf build/
-          export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m' -Dkotlin.suppress.gradle.plugin.compatibility.issues=true"
+          export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m'"
           
-          # Step 1: Let Flet scaffold Python site-packages, icons, and splash screens
+          # Step 1: Let Flet prepare all Python site-packages, icons, and splash screens
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           
-          # Step 2: Patch AGP and Gradle Wrapper versions
-          if [ -d "app/build/flutter/android" ]; then
-            sed -i 's/8\.3\.1/8.5.2/g' app/build/flutter/android/settings.gradle || true
-            sed -i 's/gradle-8\.7-bin\.zip/gradle-8.11.1-bin.zip/g' app/build/flutter/android/gradle/wrapper/gradle-wrapper.properties || true
-            echo "kotlin.suppress.gradle.plugin.compatibility.issues=true" >> app/build/flutter/android/gradle.properties
-            
-            # Step 3: Compile debug APK with dependency validation bypassed
+          # Step 2: Override webview_flutter_android to 4.10.0 (Dart 3.7 compatible)
+          if [ -d "app/build/flutter" ]; then
             cd app/build/flutter
-            flutter build apk --debug --verbose --android-skip-build-dependency-validation
+            printf "\ndependency_overrides:\n  webview_flutter_android: 4.10.0\n" >> pubspec.yaml
+            flutter pub get
+            
+            # Step 3: Build debug APK (skips R8, ProGuard, and keystore signing)
+            flutter build apk --debug --verbose
           fi
 
       - name: Locate & Upload Installable APK Artifact
