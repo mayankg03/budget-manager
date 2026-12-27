@@ -1,4 +1,4 @@
-name: Build Android APK
+﻿name: Build Android APK
 
 on:
   push:
@@ -79,3 +79,4 @@ for p in site.getsitepackages():
             app/build/flutter/build/app/outputs/flutter-apk/*.apk
             **/build/**/outputs/**/*.apk
           if-no-files-found: error
+
