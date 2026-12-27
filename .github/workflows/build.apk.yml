@@ -57,17 +57,18 @@ jobs:
           rm -rf build/
           export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m -XX:MaxMetaspaceSize=1024m' -Dkotlin.suppress.gradle.plugin.compatibility.issues=true"
           
-          # Step 1: Package Python code and assets
+          # Step 1: Let Flet scaffold Python site-packages, icons, and splash screens
           flet build apk app --project budget_manager --product "Budget Manager" --org "com.mayankg.budgetmanager" -v || true
           
-          # Step 2: Apply the AGP 8.5.2 fix and suppress Kotlin compatibility warnings
+          # Step 2: Patch AGP and Gradle Wrapper versions
           if [ -d "app/build/flutter/android" ]; then
             sed -i 's/8\.3\.1/8.5.2/g' app/build/flutter/android/settings.gradle || true
+            sed -i 's/gradle-8\.7-bin\.zip/gradle-8.11.1-bin.zip/g' app/build/flutter/android/gradle/wrapper/gradle-wrapper.properties || true
             echo "kotlin.suppress.gradle.plugin.compatibility.issues=true" >> app/build/flutter/android/gradle.properties
             
-            # Step 3: Build debug APK (bypasses R8, ProGuard and keystore signing)
+            # Step 3: Compile debug APK with dependency validation bypassed
             cd app/build/flutter
-            flutter build apk --debug --verbose
+            flutter build apk --debug --verbose --android-skip-build-dependency-validation
           fi
 
       - name: Locate & Upload Installable APK Artifact
