@@ -26,34 +26,38 @@ jobs:
           channel: "stable"
           cache: false
 
-      - name: Accept Android SDK Licenses
+      - name: Accept All Android Licenses Automatically
         run: |
-          mkdir -p $ANDROID_HOME/licenses || true
+          mkdir -p "$ANDROID_HOME/licenses" || true
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          printf "\nd975441125791c08011269672971e3a4f8631efe" > "$ANDROID_HOME/licenses/android-sdk-arm-dbt-license"
+          printf "\n601085b94c27cc4ba0a45276b61706c74c24e14c" > "$ANDROID_HOME/licenses/android-googletv-license"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           yes | flutter doctor --android-licenses || true
-          echo "24333f8a63b6825ea9c5514f83c2829b004d1fee" >> $ANDROID_HOME/licenses/android-sdk-license
-          echo "84831b9409646a918e30573bab4c9c91346d8abd" >> $ANDROID_HOME/licenses/android-sdk-preview-license
 
       - name: Set up Python Runtime
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Toolchain Dependencies
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade flet==0.28.2
           pip install -r requirements.txt
 
-      - name: Clean Cache & Compile Release APK
+      - name: Clean & Build Release APK
         run: |
           rm -rf ~/.flet build/
-          flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" --verbose
+          export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx2048m -XX:MaxMetaspaceSize=512m'"
+          flet build apk app --project "Budget Manager" --org "com.mayankg.budgetmanager" -v
 
-      - name: Locate & Upload Installable APK Artifact
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: BudgetManager-Android-Release
+          name: BudgetManager-Release-APK
           path: |
             build/apk/*.apk
-            **/outputs/**/*.apk
+            **/build/**/outputs/**/*.apk
           if-no-files-found: error
